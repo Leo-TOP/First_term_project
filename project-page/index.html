@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ходи лошадью! | О проекте</title>
+    <style>
+      html {
+        color-scheme: dark;
+        background: #242522;
+        color: #f1eee7;
+        font:
+          16px/1.6 system-ui,
+          sans-serif;
+      }
+      body {
+        width: min(60rem, calc(100% - 2rem));
+        margin: 3rem auto;
+      }
+      h1 {
+        font:
+          italic 700 clamp(2.4rem, 8vw, 4rem)/1.1 Georgia,
+          serif;
+      }
+      a {
+        color: #d8b66a;
+      }
+      figure {
+        margin: 1.5rem 0;
+      }
+      img {
+        max-width: 100%;
+        height: auto;
+        border: 1px solid #66655d;
+      }
+      pre {
+        padding: 0.8rem;
+        background: #30312d;
+        overflow: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Ходи лошадью!</h1>
+      <p>
+        Каталог шахматных встреч с поиском, фильтрами и бронированием мест. Это страница проекта.
+        Приложение запускается отдельно и хранит заявки в файле.
+      </p>
+      <p>
+        <a href="https://github.com/__REPOSITORY__">Код и инструкция</a> ·
+        <a href="https://github.com/__REPOSITORY__/packages">Выпуск контейнера</a>
+      </p>
+      <h2>Запуск</h2>
+      <pre><code>docker run --rm -p 127.0.0.1:3000:3000 -v chess-data:/app/.runtime __IMAGE__</code></pre>
+      <p>
+        Откройте <a href="http://localhost:3000">localhost:3000</a>. Для закрытого пакета сначала
+        войдите в GHCR.
+      </p>
+      <h2>Интерфейс</h2>
+      <figure>
+        <img src="screenshots/catalogue.png" alt="Каталог шахматных встреч на широком экране" />
+        <figcaption>Каталог встреч</figcaption>
+      </figure>
+      <figure>
+        <img src="screenshots/booking.png" alt="Форма бронирования на мобильном экране" />
+        <figcaption>Запись с телефона</figcaption>
+      </figure>
+    </main>
+  </body>
+</html>

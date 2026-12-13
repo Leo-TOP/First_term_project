@@ -3,14 +3,162 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Старт семестрового проекта</title>
+    <meta
+      name="description"
+      content="Разборы партий, тренировки и мини-турниры для любителей шахмат."
+    />
+    <title>Ходи лошадью! | Шахматные встречи</title>
   </head>
   <body>
-    <main>
-      <h1>Стартовый проект</h1>
-      <p id="startup-status">Модуль TypeScript ещё не подключён.</p>
-      <p>Задание и требования находятся в README.md.</p>
+    <a class="skip" href="#meetings">К списку встреч</a>
+    <header class="hero shell">
+      <div class="hero__copy">
+        <h1>Ходи лошадью!</h1>
+        <p>
+          Разбираем партии, решаем задачи и встречаемся за шахматной доской. Выберите встречу по
+          уровню игры и забронируйте до пяти мест.
+        </p>
+        <nav class="hero__nav" aria-label="Разделы страницы">
+          <a href="#meetings">Встречи ↓</a><a href="#bookings">Заявки ↓</a>
+        </nav>
+      </div>
+      <img
+        class="hero__knight"
+        id="hero-knight"
+        alt="Маскот клуба, шахматный конь"
+        width="200"
+        height="200"
+      />
+    </header>
+    <main class="shell">
+      <section id="meetings" aria-labelledby="meetings-heading">
+        <div class="section-title">
+          <h2 id="meetings-heading">Встречи</h2>
+          <p id="catalogue-count" aria-live="polite"></p>
+        </div>
+        <div class="filters">
+          <label
+            >Поиск по названию <input id="search" type="search" placeholder="Например, рапид"
+          /></label>
+          <label
+            >Уровень игры
+            <select id="level">
+              <option value="">Все уровни</option>
+              <option>Начальный</option>
+              <option>Клубный</option>
+              <option>Любой уровень</option>
+            </select>
+          </label>
+          <div class="filters__categories" id="categories" role="group" aria-label="Категории">
+            <button type="button" data-category="" aria-pressed="true">Все встречи</button>
+            <button type="button" data-category="analysis" aria-pressed="false">Разборы</button>
+            <button type="button" data-category="training" aria-pressed="false">Тренировки</button>
+            <button type="button" data-category="tournaments" aria-pressed="false">
+              Мини-турниры
+            </button>
+          </div>
+        </div>
+        <div class="feedback" id="catalogue-state" role="status">Загружаем встречи…</div>
+        <button id="retry" type="button" hidden>Обновить данные</button>
+        <button id="reset-filters" type="button" hidden>Сбросить фильтры</button>
+        <aside class="selection" id="selection" aria-label="Выбранная встреча" hidden>
+          <p>Вы выбрали <strong id="selection-title"></strong></p>
+          <a href="#reserve" id="go-to-form">К форме</a>
+          <button type="button" id="deselect">Снять выбор</button>
+        </aside>
+        <div class="catalogue" id="catalogue"></div>
+        <button
+          class="more"
+          id="more"
+          type="button"
+          aria-controls="catalogue"
+          aria-expanded="false"
+          hidden
+        >
+          Показать ещё
+        </button>
+      </section>
+      <p class="selection-prompt" id="selection-prompt">
+        Выберите встречу, чтобы увидеть подробности и забронировать места.
+      </p>
+      <section class="reservation" id="reserve" aria-label="Бронирование" hidden>
+        <article class="panel">
+          <h2>Твоя встреча</h2>
+          <h3 id="detail-title"></h3>
+          <p id="detail-description"></p>
+          <dl>
+            <dt>Уровень игры</dt>
+            <dd id="detail-level"></dd>
+            <dt>Свободные места</dt>
+            <dd id="detail-remaining"></dd>
+          </dl>
+        </article>
+        <form class="panel form" id="booking-form" novalidate>
+          <h2>Забронировать места</h2>
+          <label
+            >Имя
+            <input
+              name="name"
+              id="name"
+              autocomplete="name"
+              required
+              minlength="2"
+              maxlength="60"
+              aria-describedby="name-error"
+          /></label>
+          <p class="field-error" id="name-error" hidden></p>
+          <label
+            >Эл. почта
+            <input
+              name="email"
+              type="email"
+              autocomplete="email"
+              required
+              maxlength="120"
+              aria-describedby="email-error"
+          /></label>
+          <p class="field-error" id="email-error" hidden></p>
+          <label
+            >Количество мест
+            <input
+              name="quantity"
+              inputmode="numeric"
+              value="1"
+              required
+              aria-describedby="quantity-error capacity-note"
+          /></label>
+          <p class="field-error" id="quantity-error" hidden></p>
+          <p class="muted" id="capacity-note"></p>
+          <label
+            >Комментарий <span class="muted">(необязательно)</span
+            ><textarea
+              name="comment"
+              rows="3"
+              maxlength="200"
+              aria-describedby="comment-error"
+            ></textarea>
+          </label>
+          <p class="field-error" id="comment-error" hidden></p>
+          <button class="primary" type="submit" data-testid="booking-submit">
+            Забронировать места
+          </button>
+          <div class="form__actions">
+            <button type="button" id="save-draft">Сохранить черновик</button
+            ><button type="button" id="clear-form">Очистить форму</button>
+          </div>
+        </form>
+      </section>
+      <div class="feedback" id="notice" role="status" aria-live="polite" hidden></div>
+      <section class="booking-section" id="bookings" aria-labelledby="bookings-heading">
+        <div class="section-title">
+          <h2 id="bookings-heading">Заявки</h2>
+          <p id="booking-count"></p>
+        </div>
+        <p id="booking-state" role="status">Загружаем заявки…</p>
+        <div class="booking-list" id="booking-list"></div>
+      </section>
     </main>
+    <footer class="footer shell">Учебный проект. Все встречи и данные вымышлены.</footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

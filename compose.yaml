@@ -1,0 +1,9 @@
+services:
+  chess:
+    build: .
+    ports:
+      - '127.0.0.1:3000:3000'
+    volumes:
+      - chess-data:/app/.runtime
+volumes:
+  chess-data:
