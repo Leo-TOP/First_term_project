@@ -7,8 +7,9 @@
     "strict": true,
     "noEmit": true,
     "verbatimModuleSyntax": true,
-    "types": ["vite/client"],
+    "types": ["vite/client", "node"],
+    "allowImportingTsExtensions": true,
     "skipLibCheck": true
   },
-  "include": ["src", "tests"]
+  "include": ["src", "tests", "shared"]
 }

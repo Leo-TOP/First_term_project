@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { countRemaining } from '../src/domain/availability'
-import type { Booking, Meeting } from '../src/models/types'
+import { countRemaining } from '../shared/availability'
+import type { Booking, Item } from '../shared/types'
 
-const meeting: Meeting = {
+const meeting: Item = {
   id: 'item-a',
   title: 'Куда пропала фигура?',
   category: 'analysis',
@@ -60,7 +60,7 @@ describe('countRemaining', () => {
   })
 
   it('uses the supplied capacity for another meeting', () => {
-    const otherMeeting: Meeting = { ...meeting, id: 'item-b', capacity: 8 }
+    const otherMeeting: Item = { ...meeting, id: 'item-b', capacity: 8 }
     const bookings: Booking[] = [{ ...booking, itemId: 'item-b', quantity: 3 }]
 
     expect(countRemaining(otherMeeting, bookings)).toBe(5)

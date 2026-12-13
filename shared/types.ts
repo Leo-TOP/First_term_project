@@ -1,4 +1,9 @@
-export interface Meeting {
+export interface Store {
+  items: Item[]
+  bookings: Booking[]
+}
+
+export interface Item {
   id: string
   title: string
   category: 'analysis' | 'training' | 'tournaments'
@@ -7,7 +12,7 @@ export interface Meeting {
   capacity: number
 }
 
-export interface Item extends Meeting {
+export interface Meeting extends Item {
   remaining: number
 }
 

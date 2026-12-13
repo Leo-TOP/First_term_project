@@ -1,7 +1,6 @@
-// Расчёт остатка. R5, R6; проверки U1–U2.
-import type { Booking, Meeting } from '../models/types'
+import type { Booking, Item } from './types.ts'
 
-export function countRemaining(meeting: Meeting, bookingList: ReadonlyArray<Booking>): number {
+export function countRemaining(meeting: Item, bookingList: ReadonlyArray<Booking>): number {
   const bookedQuantity = bookingList
     .filter((booking) => booking.itemId === meeting.id && booking.status === 'active')
     .reduce((sum, booking) => sum + booking.quantity, 0)

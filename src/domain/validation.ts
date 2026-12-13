@@ -1,6 +1,6 @@
-export function isValidQuantity(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 5
-}
+import { isValidQuantity } from '../../shared/booking-input.ts'
+
+export { isValidQuantity }
 
 export function parseFormQuantity(value: unknown): number {
   if (typeof value !== 'string') {
