@@ -1,0 +1,82 @@
+.card {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 0.55rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.card:hover,
+.card[data-selected='true'] {
+  border-color: var(--gold);
+}
+
+.card__category,
+.card__description,
+.card__level {
+  color: var(--muted);
+}
+
+.card__category,
+.card__level {
+  font-size: 0.875rem;
+}
+
+.card__title {
+  font: 600 clamp(1.45rem, 3vw, 1.8rem)/1.12 var(--serif);
+  overflow-wrap: anywhere;
+}
+
+p,
+h3 {
+  margin: 0;
+}
+
+.card__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-top: 0.6rem;
+}
+
+.card__meta {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.card__remaining {
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  font: inherit;
+  color: var(--text);
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+}
+
+button:hover {
+  border-color: var(--gold);
+}
+
+button:focus-visible {
+  outline: 2px solid #fff4d7;
+  outline-offset: 3px;
+}
+
+.card[data-selected='true'] button {
+  background: var(--gold);
+  color: var(--canvas);
+  border-color: var(--gold);
+}

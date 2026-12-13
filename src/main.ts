@@ -1,5 +1,7 @@
 import './styles.css'
+import knight from '../assets/knight-v1.png'
+import { start } from './ui/controller'
 
-const status = document.getElementById('startup-status')
-if (!status) throw new Error('Не найден элемент startup-status')
-status.textContent = 'TypeScript-модуль подключён. Можно начинать работу.'
+const image = document.querySelector<HTMLImageElement>('#hero-knight')
+if (image) image.src = knight
+void start()
