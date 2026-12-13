@@ -49,8 +49,19 @@ jobs:
           docker image rm "$IMAGE" || true
           docker pull "$IMAGE"
           docker run --detach --name chess --publish 127.0.0.1:3000:3000 "$IMAGE"
-          curl --retry 10 --retry-connrefused --fail http://127.0.0.1:3000/api/items
+          curl --retry 10 --retry-all-errors --retry-delay 1 --retry-max-time 30 \
+            --connect-timeout 2 --max-time 5 --fail --silent --show-error \
+            --output /tmp/chess-items.json http://127.0.0.1:3000/api/items
+          cat /tmp/chess-items.json
           docker image inspect "$IMAGE" --format '{{index .RepoDigests 0}}' >> "$GITHUB_STEP_SUMMARY"
+      - name: Show container diagnostics
+        if: failure()
+        run: |
+          docker ps -a --filter name=chess
+          docker logs --tail 100 chess || true
+      - name: Stop verification container
+        if: always()
+        run: docker rm --force chess || true
 
   pages:
     needs: image
