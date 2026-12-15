@@ -45,6 +45,7 @@ export async function start(): Promise<void> {
   let category = ''
   let expanded = false
   let loading = false
+  let catalogueError = ''
   let catalogueFailed = false
   let bookingsFailed = false
   let itemsLoaded = false
@@ -148,7 +149,7 @@ export async function start(): Promise<void> {
     catalogueState.textContent = loading
       ? 'Обновляем встречи…'
       : catalogueFailed
-        ? 'Не удалось загрузить встречи.'
+        ? catalogueError
         : !items.length
           ? 'Встреч пока нет.'
           : !matching.length
@@ -226,6 +227,13 @@ export async function start(): Promise<void> {
     renderCatalogue()
     renderBookings()
     const [itemResult, bookingResult] = await Promise.allSettled([getItems(), getBookings()])
+    catalogueError =
+      itemResult.status === 'rejected'
+        ? 'Не удалось загрузить каталог: ' +
+          (itemResult.reason instanceof Error
+            ? itemResult.reason.message
+            : String(itemResult.reason))
+        : ''
     catalogueFailed = itemResult.status === 'rejected'
     bookingsFailed = bookingResult.status === 'rejected'
     if (itemResult.status === 'fulfilled') {
