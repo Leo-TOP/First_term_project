@@ -79,3 +79,15 @@
 - До: `itemId: item-a`, начальный остаток 2 после опыта задания 7. Прогноз остатков до создания, после создания, отмены, повторной отмены и перезапуска: `2 → 1 → 2 → 2 → 2`.
 - Исследовано: `bookingId: 6cb759f3-13e2-4454-9586-739a46394479`; использован указанный в шапке отдельный рабочий JSON. Остаток считает `shared/availability.ts`, `countRemaining`, только по активным заявкам. `bookingActions.cancel` возвращает уже отмененную запись без повторного освобождения ресурса; менять код не потребовалось.
 - Проверка: POST с одной единицей → 201; оба `PATCH /api/bookings/6cb759f3-13e2-4454-9586-739a46394479` с `{"status":"cancelled"}` → 200; GET после перезапуска Node без seed → 200. Остатки `2 → 1 → 2 → 2 → 2` совпали с прогнозом. После перезапуска запись сохранила тот же id, `itemId: item-a`, `quantity: 1`, `status: cancelled`, `createdAt: 2026-12-15T17:33:02.040Z`; полная запись приведена в [частном отчете](09-report.md).
+
+## Задание 10
+
+Статус: выполнено; коммит: `defense: 10`.
+
+- До: в проверочной копии из `src/main.ts` временно подключен `src/defense-type-probe.ts` с `export const defenseTypeProbe: number = 'ошибка'`. Ожидается, что проверка типов остановит build до новой сборки.
+- Исследовано: `build` запускает `typecheck`, затем Vite. Команда из package.json: `node node_modules/typescript/bin/tsc --noEmit && node node_modules/typescript/bin/tsc -p tsconfig.server.json`. Прежний `dist` не подтверждает корректность измененных исходников; после проверки пробный модуль и импорт удалены.
+- Проверка: ошибочный `npm run build` завершился кодом 2 с `src/defense-type-probe.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.`; после замены значения на 1 — кодом 0. После удаления пробы финальная сборка также дала 0. `npm run preview -- --host 127.0.0.1 --port 4177 --strictPort` с `API_TARGET=http://localhost:3107` открыл `http://127.0.0.1:4177/`, заголовок: «Ходи лошадью! | Шахматные встречи».
+
+## Незавершенное и ограничения
+
+- Основные изменения и проверки всех десяти заданий завершены. Итоговый `npm run check` прошел: TypeScript, ESLint, Stylelint, Prettier, 59 тестов в 5 файлах и production build.
