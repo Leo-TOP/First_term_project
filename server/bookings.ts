@@ -27,7 +27,14 @@ export function bookingActions(store: Store, persist = saveStore) {
   return {
     create(input: unknown): Promise<Booking> {
       const result = validateBooking(input)
-      if (!result.ok) throw new HttpError(400, 'VALIDATION_ERROR', result.message)
+      if (!result.ok) {
+        const message =
+          result.field === 'quantity' ? 'Укажите целое число от 1 до 3.' : result.message
+        throw new HttpError(400, 'VALIDATION_ERROR', message)
+      }
+      if (result.value.quantity > 3) {
+        throw new HttpError(400, 'VALIDATION_ERROR', 'Укажите целое число от 1 до 3.')
+      }
 
       return run(async () => {
         const item = store.items.find((entry) => entry.id === result.value.itemId)
