@@ -393,6 +393,26 @@ dd {
   font-size: 0.875rem;
 }
 
+@media (width <= 480px) {
+  .form {
+    row-gap: 12px;
+  }
+
+  .form__actions {
+    display: contents;
+  }
+
+  .form > button[type='submit'],
+  #clear-form {
+    order: 1;
+    width: 100%;
+  }
+
+  #save-draft {
+    justify-self: start;
+  }
+}
+
 @media (width <= 650px) {
   .catalogue,
   .reservation,
