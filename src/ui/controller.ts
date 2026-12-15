@@ -12,6 +12,9 @@ function element<T extends HTMLElement>(id: string): T {
   return node
 }
 
+function statusLabel(status: Booking['status']): string {
+  return status === 'active' ? 'Действует' : 'Отменена'
+}
 function node(tag: string, value: string, className = ''): HTMLElement {
   const result = document.createElement(tag)
   result.className = className
@@ -178,7 +181,7 @@ export async function start(): Promise<void> {
         const heading = node('div', '', 'booking__heading')
         heading.append(
           node('h3', items.find((item) => item.id === booking.itemId)?.title ?? booking.itemId),
-          node('span', booking.status === 'active' ? 'Активна' : 'Отменена', 'booking__status'),
+          node('span', statusLabel(booking.status), 'booking__status'),
         )
         const details = node('dl', '', 'booking__details')
         for (const [label, value] of [
