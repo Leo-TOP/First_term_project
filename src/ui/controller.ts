@@ -52,6 +52,17 @@ export async function start(): Promise<void> {
   const field = (name: (typeof fields)[number]) =>
     form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement
 
+  const commentCounter = node('span', '0 / 200', 'muted')
+  commentCounter.id = 'comment-counter'
+  field('comment').insertAdjacentElement('afterend', commentCounter)
+  field('comment').setAttribute('aria-describedby', 'comment-error comment-counter')
+
+  function updateCommentCounter(): void {
+    commentCounter.textContent = field('comment').value.length + ' / 200'
+  }
+
+  field('comment').addEventListener('input', updateCommentCounter)
+  form.addEventListener('reset', () => queueMicrotask(updateCommentCounter))
   function inform(message: string, error = false): void {
     notice.hidden = !message
     notice.dataset.error = String(error)
@@ -440,6 +451,7 @@ export async function start(): Promise<void> {
     storageError = true
     restoration.push('Не удалось восстановить черновик.')
   }
+  updateCommentCounter()
   inform(restoration.join(' '), storageError)
   await refresh()
 }
