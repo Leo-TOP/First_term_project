@@ -270,7 +270,7 @@ export async function start(): Promise<void> {
     expanded = !expanded
     renderCatalogue()
   })
-  catalogue.addEventListener('meeting-select', (event) => {
+  catalogue.addEventListener('defense-select', (event) => {
     if (!(event instanceof CustomEvent) || !items.some((item) => item.id === event.detail)) return
     selectedId = event.detail
     renderCatalogue()
