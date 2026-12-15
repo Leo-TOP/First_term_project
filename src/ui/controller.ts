@@ -104,7 +104,7 @@ export async function start(): Promise<void> {
       (item) =>
         (!category || item.category === category) &&
         (!level.value || item.feature === level.value) &&
-        item.title.toLocaleLowerCase('ru').includes(query),
+        [item.title, item.description].some((text) => text.toLocaleLowerCase('ru').includes(query)),
     )
     const visible = expanded ? matching : matching.slice(0, 4)
     for (const card of cards.values()) {
