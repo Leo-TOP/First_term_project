@@ -11,14 +11,14 @@ function fixture(): Store {
         category: 'analysis',
         description: 'Разберём учебные позиции с незащищёнными фигурами и простыми угрозами.',
         feature: 'Начальный',
-        capacity: 5,
+        capacity: 3,
       },
     ],
     bookings: [],
   }
 }
 
-const input = { itemId: 'item-a', name: 'Тест', email: 'test@example.test', quantity: 5 }
+const input = { itemId: 'item-a', name: 'Тест', email: 'test@example.test', quantity: 3 }
 
 it('accepts the exact capacity and refuses a concurrent request for the same places', async () => {
   const store = fixture()
@@ -26,7 +26,7 @@ it('accepts the exact capacity and refuses a concurrent request for the same pla
   const actions = bookingActions(store, persist)
   const first = actions.create(input)
   const second = actions.create({ ...input, quantity: 1 })
-  await expect(first).resolves.toMatchObject({ quantity: 5, comment: '', status: 'active' })
+  await expect(first).resolves.toMatchObject({ quantity: 3, comment: '', status: 'active' })
   await expect(second).rejects.toMatchObject({ status: 409, code: 'CAPACITY_EXCEEDED' })
   expect(persist).toHaveBeenCalledTimes(1)
   expect(store.bookings).toHaveLength(1)
@@ -53,8 +53,24 @@ it('keeps state intact when writing fails and allows a later retry', async () =>
   try {
     await expect(actions.create(input)).rejects.toMatchObject({ code: 'STORAGE_ERROR' })
     expect(store.bookings).toEqual([])
-    await expect(actions.create(input)).resolves.toMatchObject({ quantity: 5 })
+    await expect(actions.create(input)).resolves.toMatchObject({ quantity: 3 })
   } finally {
     log.mockRestore()
   }
 })
+
+it.each([4, 5, 6, 0, -1, 1.5])(
+  'rejects server quantity %s without persisting',
+  async (quantity) => {
+    const store = fixture()
+    const persist = vi.fn(async () => {})
+    const actions = bookingActions(store, persist)
+    await expect(async () => actions.create({ ...input, quantity })).rejects.toMatchObject({
+      status: 400,
+      code: 'VALIDATION_ERROR',
+      message: 'Укажите целое число от 1 до 3.',
+    })
+    expect(store.bookings).toHaveLength(0)
+    expect(persist).not.toHaveBeenCalled()
+  },
+)

@@ -12,6 +12,9 @@ function element<T extends HTMLElement>(id: string): T {
   return node
 }
 
+function statusLabel(status: Booking['status']): string {
+  return status === 'active' ? 'Действует' : 'Отменена'
+}
 function node(tag: string, value: string, className = ''): HTMLElement {
   const result = document.createElement(tag)
   result.className = className
@@ -42,6 +45,7 @@ export async function start(): Promise<void> {
   let category = ''
   let expanded = false
   let loading = false
+  let catalogueError = ''
   let catalogueFailed = false
   let bookingsFailed = false
   let itemsLoaded = false
@@ -52,6 +56,17 @@ export async function start(): Promise<void> {
   const field = (name: (typeof fields)[number]) =>
     form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement
 
+  const commentCounter = node('span', '0 / 200', 'muted')
+  commentCounter.id = 'comment-counter'
+  field('comment').insertAdjacentElement('afterend', commentCounter)
+  field('comment').setAttribute('aria-describedby', 'comment-error comment-counter')
+
+  function updateCommentCounter(): void {
+    commentCounter.textContent = field('comment').value.length + ' / 200'
+  }
+
+  field('comment').addEventListener('input', updateCommentCounter)
+  form.addEventListener('reset', () => queueMicrotask(updateCommentCounter))
   function inform(message: string, error = false): void {
     notice.hidden = !message
     notice.dataset.error = String(error)
@@ -104,7 +119,7 @@ export async function start(): Promise<void> {
       (item) =>
         (!category || item.category === category) &&
         (!level.value || item.feature === level.value) &&
-        item.title.toLocaleLowerCase('ru').includes(query),
+        [item.title, item.description].some((text) => text.toLocaleLowerCase('ru').includes(query)),
     )
     const visible = expanded ? matching : matching.slice(0, 4)
     for (const card of cards.values()) {
@@ -134,7 +149,7 @@ export async function start(): Promise<void> {
     catalogueState.textContent = loading
       ? 'Обновляем встречи…'
       : catalogueFailed
-        ? 'Не удалось загрузить встречи.'
+        ? catalogueError
         : !items.length
           ? 'Встреч пока нет.'
           : !matching.length
@@ -167,7 +182,7 @@ export async function start(): Promise<void> {
         const heading = node('div', '', 'booking__heading')
         heading.append(
           node('h3', items.find((item) => item.id === booking.itemId)?.title ?? booking.itemId),
-          node('span', booking.status === 'active' ? 'Активна' : 'Отменена', 'booking__status'),
+          node('span', statusLabel(booking.status), 'booking__status'),
         )
         const details = node('dl', '', 'booking__details')
         for (const [label, value] of [
@@ -212,6 +227,13 @@ export async function start(): Promise<void> {
     renderCatalogue()
     renderBookings()
     const [itemResult, bookingResult] = await Promise.allSettled([getItems(), getBookings()])
+    catalogueError =
+      itemResult.status === 'rejected'
+        ? 'Не удалось загрузить каталог: ' +
+          (itemResult.reason instanceof Error
+            ? itemResult.reason.message
+            : String(itemResult.reason))
+        : ''
     catalogueFailed = itemResult.status === 'rejected'
     bookingsFailed = bookingResult.status === 'rejected'
     if (itemResult.status === 'fulfilled') {
@@ -259,7 +281,7 @@ export async function start(): Promise<void> {
     expanded = !expanded
     renderCatalogue()
   })
-  catalogue.addEventListener('meeting-select', (event) => {
+  catalogue.addEventListener('defense-select', (event) => {
     if (!(event instanceof CustomEvent) || !items.some((item) => item.id === event.detail)) return
     selectedId = event.detail
     renderCatalogue()
@@ -440,6 +462,7 @@ export async function start(): Promise<void> {
     storageError = true
     restoration.push('Не удалось восстановить черновик.')
   }
+  updateCommentCounter()
   inform(restoration.join(' '), storageError)
   await refresh()
 }

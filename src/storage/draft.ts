@@ -1,6 +1,6 @@
 import { isRecord } from '../../shared/booking-input'
 
-const key = 'hodi.draft.v1'
+const key = 'hodi.draft.v1:defense'
 export const fields = ['name', 'email', 'quantity', 'comment'] as const
 export type Draft = Record<(typeof fields)[number], string> & { itemId: string | null }
 

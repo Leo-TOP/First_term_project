@@ -53,7 +53,7 @@ export class MeetingCard extends HTMLElement {
     const button = event.target.closest('button')
     if (!button && (this.selected || this.ownerDocument.getSelection()?.toString())) return
     this.dispatchEvent(
-      new CustomEvent(this.selected ? 'meeting-booking-request' : 'meeting-select', {
+      new CustomEvent(this.selected ? 'meeting-booking-request' : 'defense-select', {
         detail: this.item.id,
         bubbles: true,
         composed: true,
